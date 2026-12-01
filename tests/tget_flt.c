@@ -53,6 +53,7 @@ static void
 bug20261124 (void)
 {
 #if defined(_STDC_IEC_559_) || defined(__STDC_IEC_60559_BFP__)
+#pragma GCC diagnostic ignored "-Wunknown-pragmas"
 #pragma STDC FENV_ACCESS ON
   const int modes[] = { FE_TONEAREST, FE_TOWARDZERO, FE_UPWARD, FE_DOWNWARD };
   const char *names[] = { "FE_TONEAREST", "FE_TOWARDZERO", "FE_UPWARD",
