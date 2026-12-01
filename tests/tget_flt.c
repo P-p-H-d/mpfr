@@ -52,11 +52,14 @@ equal_flt (float f, float g)
 static void
 bug20261124 (void)
 {
+#if defined(_STDC_IEC_559_) || defined(__STDC_IEC_60559_BFP__)
+#pragma STDC FENV_ACCESS ON
   const int modes[] = { FE_TONEAREST, FE_TOWARDZERO, FE_UPWARD, FE_DOWNWARD };
   const char *names[] = { "FE_TONEAREST", "FE_TOWARDZERO", "FE_UPWARD",
                               "FE_DOWNWARD" };
   mpfr_t x;
   int i;
+
   mpfr_init2 (x, 128);
   mpfr_set_ui_2exp (x, 1, 128, MPFR_RNDN);
   mpfr_sub_ui (x, x, 1, MPFR_RNDN);           /* x = 2^128 - 1, exact */
@@ -74,6 +77,7 @@ bug20261124 (void)
         }
     }
   mpfr_clear (x);
+#endif
 }
 
 int
