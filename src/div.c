@@ -1287,6 +1287,21 @@ mpfr_div (mpfr_ptr q, mpfr_srcptr u, mpfr_srcptr v, mpfr_rnd_t rnd_mode)
                           if (rnd_mode == MPFR_RNDN ||
                               (! like_rndz && inex != 0))
                             {
+                              /* If sh = 1 and u/v = q1-1 exactly, then u/v
+                                 is the middle of the two consecutive
+                                 representable numbers q1-2 and q1 (the bit
+                                 of weight 1 of q1 is the round bit, which
+                                 is 0 here): apply the even rule. q1 is
+                                 even iff its bit of weight 2 is 0. Note
+                                 that qp = q0p since sh > 0. */
+                              if (rnd_mode == MPFR_RNDN && sh == 1 &&
+                                  cmp_s_r == 0 &&
+                                  (q0p[0] & (MPFR_LIMB_ONE << 1)) != 0)
+                                {
+                                  inex = -1;
+                                  sh = 0;
+                                  goto sub_two_ulp;
+                                }
                               inex = 1;
                               goto truncate_check_qh;
                             }
