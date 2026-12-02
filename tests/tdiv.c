@@ -1892,11 +1892,38 @@ check_divhigh_basecase (mpfr_prec_t N, int K)
     }
 }
 
+/* bug reported by Kouya Tomonori <tkouya@gmail.com>
+   https://sympa.inria.fr/sympa/arc/mpfr/2026-12/msg00000.html */
+static void
+bug20261201 (void)
+{
+  mpfr_t q, u, v, r;
+  mpfr_init2 (q, 63);
+  mpfr_init2 (r, 63);
+  mpfr_init2 (u, 177);
+  mpfr_init2 (v, 113);
+  mpfr_set_str (u, "0x13714e8d132ad030a2ed38b3d4bff0c96038bc4b87582p+0", 16, MPFR_RNDN);
+  mpfr_set_str (v, "0x1782a2d35dad808a9ef1e5877dfbap+0", 16, MPFR_RNDN);
+  mpfr_div (q, u, v, MPFR_RNDN);
+  mpfr_set_str (r, "0xd3b5207c4011ba34", 16, MPFR_RNDN);
+  if (!mpfr_equal_p (q, r)) {
+    printf ("Error in bug20261201:\n");
+    printf ("expected "); mpfr_dump (r);
+    printf ("got      "); mpfr_dump (q);
+    exit (1);
+  }
+  mpfr_clear (q);
+  mpfr_clear (r);
+  mpfr_clear (u);
+  mpfr_clear (v);
+}
+
 int
 main (int argc, char *argv[])
 {
   tests_start_mpfr ();
 
+  bug20261201 ();
   bug20240514 ();
   bug20240506 ();
   bug20240423 ();
