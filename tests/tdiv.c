@@ -1918,11 +1918,87 @@ bug20261201 (void)
   mpfr_clear (v);
 }
 
+/* for MPFR_PREC_MIN+2 <= pv, pt <= pmax, perform n random tests
+   with denominator v having exactly pv bits,
+   t having exactly pt bits, and numerator u=v*t,
+   while requested precision for wanted quotient q is pt-1 */
+static void
+test_exact_midpoint (mpfr_prec_t pmax, int n)
+{
+  mpfr_t u, v, t, q, q1, w;
+  mpfr_prec_t pv, pt;
+  int i, inex, inex2;
+  for (pv = MPFR_PREC_MIN+2; pv <= pmax; pv++)
+    for (pt = MPFR_PREC_MIN+2; pt <= pmax; pt++) {
+      mpfr_init2 (v, pv);
+      mpfr_init2 (t, pt);
+      mpfr_init2 (u, pv+pt);
+      mpfr_init2 (w, pv+pt);
+      for (i = 0; i < n; i++) {
+        do mpfr_urandomb (v, RANDS); while (MPFR_IS_ZERO (v));
+        do mpfr_urandomb (t, RANDS); while (MPFR_IS_ZERO (t));
+        mpfr_mul (u, v, t, MPFR_RNDN);
+        mpfr_init2 (q1, pt);
+        inex = mpfr_div (q1, u, v, MPFR_RNDN);
+        /* q1 should be exact */
+        MPFR_ASSERTN (inex == 0);
+        mpfr_init2 (q, pt-1);
+        inex = mpfr_div (q, u, v, MPFR_RNDN);
+        inex2 = mpfr_mul (w, q, v, MPFR_RNDN);
+        MPFR_ASSERTN (inex2 == 0);
+        if (inex == 0) { // check q=u/v thus q*v=u
+          if (!mpfr_equal_p (u, w)) {
+            printf ("Error for u="); mpfr_dump (u);
+            printf ("v="); mpfr_dump (v);
+            printf ("got inex=%d q=", inex); mpfr_dump (q);
+            printf ("but q*v differs from u: q*v="); mpfr_dump (w);
+            exit (1);
+          }
+        }
+        else if (inex < 0) { // check q<u/v thus q*v<u
+          if (mpfr_cmp (w, u) >= 0) {
+            printf ("Error for u="); mpfr_dump (u);
+            printf ("v="); mpfr_dump (v);
+            printf ("got inex=%d q=", inex); mpfr_dump (q);
+            printf ("but q*v >= u: q*v="); mpfr_dump (w);
+            exit (1);
+          }
+        }
+        else { /* inex > 0 */
+          if (mpfr_cmp (w, u) <= 0) {
+            printf ("Error for u="); mpfr_dump (u);
+            printf ("v="); mpfr_dump (v);
+            printf ("got inex=%d q=", inex); mpfr_dump (q);
+            printf ("but q*v <= u: q*v="); mpfr_dump (w);
+            exit (1);
+          }
+        }
+        /* if inex != 0, q should be even */
+        if (inex != 0) {
+          mpfr_prec_t p = mpfr_min_prec (q);
+          if (p >= pt-1) {
+            printf ("Error for u="); mpfr_dump (u);
+            printf ("v="); mpfr_dump (v);
+            printf ("even rule but q is odd:"); mpfr_dump (q);
+            exit (1);
+          }
+        }
+        mpfr_clear (q1);
+        mpfr_clear (q);
+      }
+      mpfr_clear (v);
+      mpfr_clear (t);
+      mpfr_clear (w);
+      mpfr_clear (u);
+    }
+}
+
 int
 main (int argc, char *argv[])
 {
   tests_start_mpfr ();
 
+  test_exact_midpoint (256, 10);
   bug20261201 ();
   bug20240514 ();
   bug20240506 ();
