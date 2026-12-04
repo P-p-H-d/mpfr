@@ -2005,11 +2005,46 @@ test_exact_midpoint (mpfr_prec_t pmax, int n)
       }
 }
 
+/* bug found by Laurent Thery using AI:
+   https://gitlab.inria.fr/thery/mpfr/-/blob/div/DIV-COVERAGE.md */
+static void
+bug20261204 (void)
+{
+  mpfr_t q, u, v, r;
+  int inex;
+  mpfr_init2 (q, 62);
+  mpfr_init2 (r, 62);
+  mpfr_init2 (u, 134);
+  mpfr_init2 (v, 70);
+  mpfr_set_str_binary (u, "-0.10100110110101101110011101110100001101001010100100000110100110000100110000111111111010100110001101000010000001001011100110110100011000E-2");
+  mpfr_set_str_binary (v, "-0.1011001010110000011000101000101100011011000011111101110011100111111000E-2");
+  inex = mpfr_div (q, u, v, MPFR_RNDN);
+  mpfr_set_str_binary (r, "1.1101111000001100001000000110111111000010000101100000100100111E-1");
+  if (!mpfr_equal_p (q, r))
+    {
+      printf ("Error in bug20261204:\n");
+      printf ("expected "); mpfr_dump (r);
+      printf ("got      "); mpfr_dump (q);
+      exit (1);
+    }
+  if (inex >= 0)
+    {
+      printf ("Wrong ternary value in bug20261204:\n");
+      printf ("expected < 0, got %d\n", inex);
+      exit (1);
+    }
+  mpfr_clear (q);
+  mpfr_clear (r);
+  mpfr_clear (u);
+  mpfr_clear (v);
+}
+
 int
 main (int argc, char *argv[])
 {
   tests_start_mpfr ();
 
+  bug20261204 ();
   test_exact_midpoint (256, 10);
   bug20261201 ();
   bug20240514 ();
