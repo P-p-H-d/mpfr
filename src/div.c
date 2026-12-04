@@ -1310,7 +1310,9 @@ mpfr_div (mpfr_ptr q, mpfr_srcptr u, mpfr_srcptr v, mpfr_rnd_t rnd_mode)
                         }
                       else /* sticky3=0, round_bit=1 ==> rounding to nearest */
                         {
-                          inex = cmp_s_r;
+                          /* if sh > 1, then q1-1 is not representable,
+                             thus the result is inexact and we round down */
+                          inex = (sh == 1) ? cmp_s_r : -1;
                           goto truncate;
                         }
                     }
