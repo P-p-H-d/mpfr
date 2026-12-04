@@ -1932,7 +1932,7 @@ NaN flag is set. If the input is @mm{+}Inf (resp.@: @minus{}Inf), then the
 returned string is @samp{@@Inf@@} (resp.@: @samp{-@@Inf@@}).
 
 If the input number is a finite number, the exponent is written through
-the pointer @var{expptr} (for input 0, the current minimal exponent is
+the pointer @var{expptr} (for input 0, a zero exponent is
 written); the type @code{mpfr_exp_t} is large enough to hold the exponent
 in all cases.
 
