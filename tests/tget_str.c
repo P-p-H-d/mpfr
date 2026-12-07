@@ -1464,6 +1464,38 @@ check_corner (void)
         }
 }
 
+/* check the rule that for a tie, the output with the even significand
+   is chosen, for example 1.5 in base 3 with 1 digit gives 2,
+   and 1.5 in case 35 with 2 digits with 1h@-1 (1h=52) */
+static void
+bug20261204 (void)
+{
+  mpfr_t x;
+  char *s;
+  mpfr_exp_t e;
+  mpfr_init2 (x, 2);
+  mpfr_set_ui_2exp (x, 3, -1, MPFR_RNDN); /* x = 1.5 */
+  s = mpfr_get_str (NULL, &e, 3, 1, x, MPFR_RNDN);
+  if (strcmp (s, "2") || e != 1)
+    {
+      printf ("Error in mpfr_get_str: 1.5 rounded to nearest with"
+              " 1 digit in base 3\n");
+      printf ("expected 0.2*3^1, got 0.%s*3^%ld\n", s, e);
+      exit (1);
+    }
+  mpfr_free_str (s);
+  s = mpfr_get_str (NULL, &e, 35, 2, x, MPFR_RNDN);
+  if (strcmp (s, "1h") || e != 1)
+    {
+      printf ("Error in mpfr_get_str: 1.5 rounded to nearest with"
+              " 2 digits in base 35\n");
+      printf ("expected 0.1h*35^1, got 0.%s*35^%ld\n", s, e);
+      exit (1);
+    }
+  mpfr_free_str (s);
+  mpfr_clear (x);
+}
+
 int
 main (int argc, char *argv[])
 {
@@ -1478,6 +1510,7 @@ main (int argc, char *argv[])
 
   tests_start_mpfr ();
 
+  bug20261204 ();
   check_corner ();
   test_ndigits ();
   coverage ();
