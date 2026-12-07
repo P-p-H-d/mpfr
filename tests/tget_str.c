@@ -1496,6 +1496,35 @@ bug20261204 (void)
   mpfr_clear (x);
 }
 
+/* check the inexact flag is set reven for power-of-two bases */
+static void
+bug20261205 (void)
+{
+  mpfr_t x;
+  char *s;
+  mpfr_exp_t e;
+  mpfr_init2 (x, 10);
+  mpfr_set_str_binary(x, "1.111111111");
+  mpfr_clear_inexflag ();
+  s = mpfr_get_str (NULL, &e, 2, 3, x, MPFR_RNDN);
+  if (strcmp (s, "100") || e != 2)
+    {
+      printf ("Error in mpfr_get_str: 1.111111111 rounded to nearest with"
+              " 3 digits in base 2\n");
+      printf ("expected 0.100*2^2, got 0.%s*2^%ld\n", s, e);
+      exit (1);
+    }
+  if (mpfr_inexflag_p () == 0)
+    {
+      printf ("Error in mpfr_get_str: 1.111111111 rounded to nearest with"
+              " 3 digits in base 2\n");
+      printf ("inexact flag should be set, it is not\n");
+      exit (1);
+    }
+  mpfr_free_str (s);
+  mpfr_clear (x);
+}
+
 int
 main (int argc, char *argv[])
 {
@@ -1510,6 +1539,7 @@ main (int argc, char *argv[])
 
   tests_start_mpfr ();
 
+  bug20261205 ();
   bug20261204 ();
   check_corner ();
   test_ndigits ();

@@ -2706,6 +2706,10 @@ mpfr_get_str (char *s, mpfr_exp_t *e, int b, size_t m, mpfr_srcptr x,
       /* the exponent of s is f + 1 */
       *e = f + 1;
 
+      /* set the inexact flag */
+      if (inexp)
+        MPFR_SAVE_EXPO_UPDATE_FLAGS (expo, MPFR_FLAGS_INEXACT);
+
       MPFR_LOG_MSG (("e=%" MPFR_EXP_FSPEC "d\n", (mpfr_eexp_t) *e));
 
       MPFR_TMP_FREE (marker);
