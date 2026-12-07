@@ -111,6 +111,9 @@ mpfr_pow_pos_z (mpfr_ptr y, mpfr_srcptr x, mpz_srcptr z, mpfr_rnd_t rnd, int cr)
   else if (MPFR_UNDERFLOW (flags))
     {
       MPFR_LOG_MSG (("underflow\n", 0));
+      /* Warning: when rounding to nearest or away from zero, we can have
+         underflow with the working precision prec which is larger than the
+         target precision, but no underflow with the target precision. */
       if (rnd == MPFR_RNDN)
         {
           mpfr_t y2, zz;
@@ -137,10 +140,8 @@ mpfr_pow_pos_z (mpfr_ptr y, mpfr_srcptr x, mpz_srcptr z, mpfr_rnd_t rnd, int cr)
           __gmpfr_flags = MPFR_FLAGS_INEXACT | MPFR_FLAGS_UNDERFLOW;
         }
       else
-        {
-          inexact = mpfr_underflow (y, rnd, mpz_odd_p (absz) ?
-                                    MPFR_SIGN (x) : MPFR_SIGN_POS);
-        }
+        inexact = mpfr_underflow (y, rnd, mpz_odd_p (absz) ?
+                                  MPFR_SIGN (x) : MPFR_SIGN_POS);
     }
   else
     inexact = mpfr_set (y, res, rnd);

@@ -146,10 +146,10 @@ pow_si2 (mpfr_ptr y, mpfr_srcptr x, long n, mpfr_rnd_t rnd)
   if (! ((MPFR_IS_NAN (y) && MPFR_IS_NAN (y2)) || mpfr_equal_p (y, y2)) ||
       inexact1 != inexact2 || flags1 != flags2)
     {
-      printf ("mpfr_pow and mpfr_pow_si return different results.\n");
+      printf ("mpfr_pow(x,n) and mpfr_pow_si(x,n) return different results.\n");
       printf ("x = ");
       mpfr_dump (y == x ? x2 : x);
-      printf ("y = ");
+      printf ("n = %ld, y = ", n);
       mpfr_dump (y);
       printf ("with inexact1 = %d and flags1 =", inexact1);
       flags_out (flags1);
@@ -1995,6 +1995,51 @@ check_binary128 (void)
   mpfr_clear (t);
 }
 
+/* Bug found by Laurent Thery using AI:
+   https://gitlab.inria.fr/thery/mpfr/-/blob/pow_ui/POW_UI-COVERAGE.md */
+static void
+bug20261204 (void)
+{
+  mpfr_t x, y;
+  mpfr_exp_t emin, emax;
+
+  emin = mpfr_get_emin ();
+  emax = mpfr_get_emax ();
+  mpfr_set_emin (mpfr_get_emin_min ());
+  mpfr_set_emax (mpfr_get_emax_max ());
+  printf ("emin=%ld\n", mpfr_get_emin ());
+
+  mpfr_init2 (x, 100);
+  mpfr_init2 (y, 53);
+  /* set x to x = (1 - 2^-100) * 2^(-2^60) */
+  mpfr_set_ui_2exp (x, 1, -1ul<<60, MPFR_RNDN);
+  mpfr_nextbelow (x);
+
+  mpfr_clear_underflow ();
+  mpfr_pow_ui (y, x, 4, MPFR_RNDN);
+  if (mpfr_underflow_p ())
+    {
+      printf ("Spurious underflow in bug20261204 with RNDN\n");
+      printf ("got y="); mpfr_dump (y);
+      exit (1);
+    }
+
+  mpfr_clear_underflow ();
+  mpfr_pow_ui (y, x, 4, MPFR_RNDU);
+  if (mpfr_underflow_p ())
+    {
+      printf ("Spurious underflow in bug20261204 with RNDU\n");
+      printf ("got y="); mpfr_dump (y);
+      exit (1);
+    }
+
+  mpfr_clear (x);
+  mpfr_clear (y);
+
+  set_emin (emin);
+  set_emax (emax);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -2002,6 +2047,7 @@ main (int argc, char **argv)
 
   tests_start_mpfr ();
 
+  bug20261204 ();
   coverage ();
   bug20071127 ();
   special ();
