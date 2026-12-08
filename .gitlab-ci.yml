@@ -84,6 +84,9 @@ linux_largemem:
 check_cov:
   stage: build
   script:
+    - echo "en_US.UTF-8 UTF-8" > /etc/locale.gen
+    - env DEBIAN_FRONTEND=noninteractive apt-get -y update
+    - env DEBIAN_FRONTEND=noninteractive apt-get -y install texinfo
     - git clone https://gitlab.inria.fr/thery/mpfr.git
     - cd mpfr
     - git checkout tests-only
