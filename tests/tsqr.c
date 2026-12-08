@@ -339,6 +339,46 @@ coverage (mpfr_prec_t pmax)
     }
 }
 
+/* bug found by Laurent Thery using AI:
+   https://gitlab.inria.fr/thery/mpfr/-/blob/sqr/SQR-COVERAGE.md */
+static void
+bug20261205 (void)
+{
+  mpfr_t a, b;
+  mpfr_exp_t emin = mpfr_get_emin ();
+  int inex1, inex2;
+  mpfr_init2 (a, 192);
+  mpfr_init2 (b, 192);
+  mpfr_set_emin (-19);
+  mpfr_set_str_binary (b, "0.101101010000010011110011001100111111100111011110011001001000010001011001011111011000100110110011011101010100101010111110100111110001110101101111011000001011101010001001001110111010100001001101E-10");
+  /* b is slightly above 2^-10/sqrt(2), thus b^2 is slightly above 2^-21,
+     and b^2 should round to 2^-20 */
+
+  mpfr_clear_underflow ();
+  inex1 = mpfr_sqr (a, b, MPFR_RNDN);
+  if (mpfr_cmp_ui_2exp (a, 1, -20) != 0 || inex1 <= 0 || !mpfr_underflow_p ())
+    {
+      printf ("Error in bug20261205:\n");
+      printf ("expected a=2^-20, inex > 0, underflow\n");
+      printf ("got a="); mpfr_dump (a);
+      printf ("inex = %d, underflow %d\n", inex1, mpfr_underflow_p ());
+    }
+
+  /* same with a=b */
+  mpfr_clear_underflow ();
+  inex1 = mpfr_sqr (b, b, MPFR_RNDN);
+  if (mpfr_cmp_ui_2exp (b, 1, -20) != 0 || inex1 <= 0 || !mpfr_underflow_p ())
+    {
+      printf ("Error in bug20261205:\n");
+      printf ("expected b=2^-20, inex > 0, underflow\n");
+      printf ("got b="); mpfr_dump (b);
+      printf ("inex = %d, underflow %d\n", inex1, mpfr_underflow_p ());
+    }
+  mpfr_clear (a);
+  mpfr_clear (b);
+  mpfr_set_emin (emin);
+}
+
 int
 main (void)
 {
@@ -346,6 +386,7 @@ main (void)
 
   tests_start_mpfr ();
 
+  bug20261205 ();
   coverage (1024);
   check_mpn_sqr ();
   check_special ();

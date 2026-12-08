@@ -554,6 +554,7 @@ mpfr_sqr (mpfr_ptr a, mpfr_srcptr b, mpfr_rnd_t rnd_mode)
 #endif
 
   ax = 2 * MPFR_GET_EXP (b);
+  /* let bx = EXP(b), then 2^(bx-1) <= |b| < 2^bx, thus 2^(ax-2) <= b^2 < 2^ax */
   MPFR_ASSERTN (2 * (mpfr_uprec_t) bq <= MPFR_PREC_MAX);
 
   bn = MPFR_LIMB_SIZE (b); /* number of limbs of b */
@@ -576,9 +577,12 @@ mpfr_sqr (mpfr_ptr a, mpfr_srcptr b, mpfr_rnd_t rnd_mode)
      with tmp[2*bn-1]>=2^(GMP_NUMB_BITS-2) */
   b1 >>= GMP_NUMB_BITS - 1; /* msb from the product */
 
-  /* if the mantissas of b and c are uniformly distributed in ]1/2, 1],
-     then their product is in ]1/4, 1/2] with probability 2*ln(2)-1 ~ 0.386
-     and in [1/2, 1] with probability 2-2*ln(2) ~ 0.614 */
+  /* if b1=1, 2^(ax-1) <= b^2 < 2^ax, and if b1=0, 2^(ax-2) <= b^2 < 2^(ax-1),
+     thus 2^(ax+b1-2) <= b^2 < 2^(ax+b1-1) */
+
+  /* if the mantissas of b is uniformly distributed in ]1/2, 1],
+     then its square is in ]1/4, 1/2] with probability sqrt(2)-1 ~ 0.414
+     and in [1/2, 1] with probability 2-sqrt(2) ~ 0.586 */
   tmp += 2 * bn - tn; /* +0 or +1 */
   if (MPFR_UNLIKELY(b1 == 0))
     mpn_lshift (tmp, tmp, tn, 1); /* tn <= k, so no stack corruption */
@@ -591,16 +595,18 @@ mpfr_sqr (mpfr_ptr a, mpfr_srcptr b, mpfr_rnd_t rnd_mode)
   MPFR_TMP_FREE(marker);
   {
     mpfr_exp_t ax2 = ax + ((int) b1 - 1 + cc);
-    if (MPFR_UNLIKELY( ax2 > __gmpfr_emax))
+    /* we have 2^(ax2-1) <= o(b^2) < 2^ax2 */
+    if (MPFR_UNLIKELY(ax2 > __gmpfr_emax))
       return mpfr_overflow (a, rnd_mode, MPFR_SIGN_POS);
-    if (MPFR_UNLIKELY( ax2 < __gmpfr_emin))
+    if (MPFR_UNLIKELY(ax2 < __gmpfr_emin))
       {
         /* In the rounding to the nearest mode, if the exponent of the exact
            result (i.e. before rounding, i.e. without taking cc into account)
-           is < __gmpfr_emin - 1 or the exact result is a power of 2 (i.e. if
-           both arguments are powers of 2), then round to zero. */
+           is < __gmpfr_emin - 1 or the exact result is a power of 2,
+           then round to zero. */
         if (rnd_mode == MPFR_RNDN &&
-            (ax + (mpfr_exp_t) b1 < __gmpfr_emin || mpfr_powerof2_raw (b)))
+            (ax + (mpfr_exp_t) b1 < __gmpfr_emin ||
+             (inexact == 0 && mpfr_powerof2_raw (a))))
           rnd_mode = MPFR_RNDZ;
         return mpfr_underflow (a, rnd_mode, MPFR_SIGN_POS);
       }

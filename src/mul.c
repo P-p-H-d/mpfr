@@ -96,6 +96,8 @@ mpfr_mul3 (mpfr_ptr a, mpfr_srcptr b, mpfr_srcptr c, mpfr_rnd_t rnd_mode)
   sign_product = MPFR_MULT_SIGN(MPFR_SIGN(b), MPFR_SIGN(c));
 
   ax = MPFR_GET_EXP (b) + MPFR_GET_EXP (c);
+  /* if bx = EXP(b) and cx = EXP(c), we have 2^(bx-1) <= |b| < 2^bx
+     and 2^(cx-1) <= |c| < 2^cx thus 2^(ax-2) <= |b*c| < 2^ax */
 
   bq = MPFR_PREC (b);
   cq = MPFR_PREC (c);
@@ -124,6 +126,8 @@ mpfr_mul3 (mpfr_ptr a, mpfr_srcptr b, mpfr_srcptr c, mpfr_rnd_t rnd_mode)
   b1 >>= GMP_NUMB_BITS - 1; /* msb from the product */
   MPFR_ASSERTD (b1 == 0 || b1 == 1);
 
+  /* now 2^(ax+b1-2) <= |b*c| < 2^(ax+b1-1) */
+
   /* if the mantissas of b and c are uniformly distributed in ]1/2, 1],
      then their product is in ]1/4, 1/2] with probability 2*ln(2)-1 ~ 0.386
      and in [1/2, 1] with probability 2-2*ln(2) ~ 0.614 */
@@ -134,6 +138,8 @@ mpfr_mul3 (mpfr_ptr a, mpfr_srcptr b, mpfr_srcptr c, mpfr_rnd_t rnd_mode)
                        MPFR_IS_NEG_SIGN(sign_product),
                        MPFR_PREC (a), rnd_mode, &inexact);
   MPFR_ASSERTD (cc == 0 || cc == 1);
+
+  /* now 2^(ax+b1-2+cc) <= |o(b*c)| < 2^(ax+b1-1+cc) */
 
   /* cc = 1 ==> result is a power of two */
   if (MPFR_UNLIKELY(cc))
@@ -147,18 +153,18 @@ mpfr_mul3 (mpfr_ptr a, mpfr_srcptr b, mpfr_srcptr c, mpfr_rnd_t rnd_mode)
        negative integers. Let's recall that both b1 and cc are 0 or 1,
        and since cc is an int, let's choose int for this part. */
     mpfr_exp_t ax2 = ax + ((int) b1 - 1 + cc);
-    if (MPFR_UNLIKELY( ax2 > __gmpfr_emax))
+    /* 2^(ax2-1) <= |o(b*c)| < 2^ax2 */
+    if (MPFR_UNLIKELY(ax2 > __gmpfr_emax))
       return mpfr_overflow (a, rnd_mode, sign_product);
-    if (MPFR_UNLIKELY( ax2 < __gmpfr_emin))
+    if (MPFR_UNLIKELY(ax2 < __gmpfr_emin))
       {
         /* In the rounding to the nearest mode, if the exponent of the exact
            result (i.e. before rounding, i.e. without taking cc into account)
-           is < __gmpfr_emin - 1 or the exact result is a power of 2 (i.e. if
-           both arguments are powers of 2) in absolute value, then round to
-           zero. */
+           is < __gmpfr_emin - 1 or the result is exact and a power of 2,
+           then round to zero. */
         if (rnd_mode == MPFR_RNDN &&
             (ax + (mpfr_exp_t) b1 < __gmpfr_emin ||
-             (mpfr_powerof2_raw (b) && mpfr_powerof2_raw (c))))
+             (inexact == 0 && mpfr_powerof2_raw (a))))
           rnd_mode = MPFR_RNDZ;
         return mpfr_underflow (a, rnd_mode, sign_product);
       }
@@ -1097,8 +1103,8 @@ mpfr_mul (mpfr_ptr a, mpfr_srcptr b, mpfr_srcptr c, mpfr_rnd_t rnd_mode)
     {
       /* In the rounding to the nearest mode, if the exponent of the exact
          result (i.e. before rounding, i.e. without taking cc into account)
-         is < __gmpfr_emin - 1 or the exact result is a power of 2 (i.e. if
-         both arguments are powers of 2), then round to zero. */
+         is < __gmpfr_emin - 1 or the result is exact and a power of 2,
+         then round to zero. */
       if (rnd_mode == MPFR_RNDN
           && (ax + (mpfr_exp_t) b1 < __gmpfr_emin
               || (mpfr_powerof2_raw (b) && mpfr_powerof2_raw (c))))
