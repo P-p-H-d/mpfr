@@ -1106,8 +1106,8 @@ mpfr_mul (mpfr_ptr a, mpfr_srcptr b, mpfr_srcptr c, mpfr_rnd_t rnd_mode)
          is < __gmpfr_emin - 1 or the result is exact and a power of 2,
          then round to zero. */
       if (rnd_mode == MPFR_RNDN
-          && (ax + (mpfr_exp_t) b1 < __gmpfr_emin
-              || (mpfr_powerof2_raw (b) && mpfr_powerof2_raw (c))))
+          && (ax + (mpfr_exp_t) b1 < __gmpfr_emin ||
+              (inexact == 0 && mpfr_powerof2_raw (a))))
         rnd_mode = MPFR_RNDZ;
       return mpfr_underflow (a, rnd_mode, sign);
     }
