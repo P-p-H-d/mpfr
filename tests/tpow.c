@@ -2007,7 +2007,6 @@ bug20261204 (void)
   emax = mpfr_get_emax ();
   mpfr_set_emin (mpfr_get_emin_min ());
   mpfr_set_emax (mpfr_get_emax_max ());
-  printf ("emin=%ld\n", mpfr_get_emin ());
 
   mpfr_init2 (x, 100);
   mpfr_init2 (y, 53);
