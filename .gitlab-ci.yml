@@ -87,9 +87,8 @@ check_cov:
     - echo "en_US.UTF-8 UTF-8" > /etc/locale.gen
     - env DEBIAN_FRONTEND=noninteractive apt-get -y update
     - env DEBIAN_FRONTEND=noninteractive apt-get -y install texinfo
-    - git clone https://gitlab.inria.fr/thery/mpfr.git
-    - cd mpfr
-    - git checkout tests-only
+    - git fetch https://gitlab.inria.fr/thery/mpfr.git tests-only
+    - git -c user.name=ci -c user.email=ci@localhost merge --no-edit FETCH_HEAD
     - autoreconf -i
     - ./configure
     - make -j8 || make
