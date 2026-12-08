@@ -82,15 +82,15 @@ linux_largemem:
     - linux
 
 check_cov:
-   stage: build
-   script:
-     - git clone https://gitlab.inria.fr/thery/mpfr.git
-     - cd mpfr
-     - git checkout tests-only
-     - autoreconf -i
-     - ./configure
-     - make -j8 || make
-     - cd tests
-     - make check-cov
+  stage: build
+  script:
+    - git clone https://gitlab.inria.fr/thery/mpfr.git
+    - cd mpfr
+    - git checkout tests-only
+    - autoreconf -i
+    - ./configure
+    - make -j8 || make
+    - cd tests
+    - make check-cov
   tags:
     - linux
