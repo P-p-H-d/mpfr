@@ -347,9 +347,10 @@ bug20261205 (void)
   mpfr_t a, b;
   mpfr_exp_t emin = mpfr_get_emin ();
   int inex1, inex2;
+
   mpfr_init2 (a, 192);
   mpfr_init2 (b, 192);
-  mpfr_set_emin (-19);
+  set_emin (-19);
   mpfr_set_str_binary (b, "0.101101010000010011110011001100111111100111011110011001001000010001011001011111011000100110110011011101010100101010111110100111110001110101101111011000001011101010001001001110111010100001001101E-10");
   /* b is slightly above 2^-10/sqrt(2), thus b^2 is slightly above 2^-21,
      and b^2 should round to 2^-20 */
@@ -401,7 +402,7 @@ bug20261205 (void)
 
   mpfr_clear (a);
   mpfr_clear (b);
-  mpfr_set_emin (emin);
+  set_emin (emin);
 }
 
 int

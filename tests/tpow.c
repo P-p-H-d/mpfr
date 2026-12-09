@@ -2008,8 +2008,8 @@ bug20261204 (void)
 
   emin = mpfr_get_emin ();
   emax = mpfr_get_emax ();
-  mpfr_set_emin (mpfr_get_emin_min ());
-  mpfr_set_emax (mpfr_get_emax_max ());
+  set_emin (mpfr_get_emin_min ());
+  set_emax (mpfr_get_emax_max ());
 
   mpfr_init2 (x, 100);
   mpfr_init2 (y, 53);
