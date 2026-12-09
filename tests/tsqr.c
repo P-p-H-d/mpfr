@@ -346,7 +346,7 @@ bug20261205 (void)
 {
   mpfr_t a, b;
   mpfr_exp_t emin = mpfr_get_emin ();
-  int inex1, inex2;
+  int inex;
 
   mpfr_init2 (a, 192);
   mpfr_init2 (b, 192);
@@ -356,48 +356,48 @@ bug20261205 (void)
      and b^2 should round to 2^-20 */
 
   mpfr_clear_underflow ();
-  inex1 = mpfr_sqr (a, b, MPFR_RNDN);
-  if (mpfr_cmp_ui_2exp (a, 1, -20) != 0 || inex1 <= 0 || !mpfr_underflow_p ())
+  inex = mpfr_sqr (a, b, MPFR_RNDN);
+  if (mpfr_cmp_ui_2exp (a, 1, -20) != 0 || inex <= 0 || !mpfr_underflow_p ())
     {
       printf ("Error in bug20261205 sqr(a,b):\n");
       printf ("expected a=2^-20, inex > 0, underflow\n");
       printf ("got a="); mpfr_dump (a);
-      printf ("inex = %d, underflow %d\n", inex1, mpfr_underflow_p ());
+      printf ("inex = %d, underflow %d\n", inex, mpfr_underflow_p ());
     }
 
   /* same with a=b */
   mpfr_clear_underflow ();
-  inex1 = mpfr_sqr (b, b, MPFR_RNDN);
-  if (mpfr_cmp_ui_2exp (b, 1, -20) != 0 || inex1 <= 0 || !mpfr_underflow_p ())
+  inex = mpfr_sqr (b, b, MPFR_RNDN);
+  if (mpfr_cmp_ui_2exp (b, 1, -20) != 0 || inex <= 0 || !mpfr_underflow_p ())
     {
       printf ("Error in bug20261205 sqr(b,b):\n");
       printf ("expected b=2^-20, inex > 0, underflow\n");
       printf ("got b="); mpfr_dump (b);
-      printf ("inex = %d, underflow %d\n", inex1, mpfr_underflow_p ());
+      printf ("inex = %d, underflow %d\n", inex, mpfr_underflow_p ());
     }
 
   /* same with mpfr_mul */
   /* reset b since we modified it above */
   mpfr_set_str_binary (b, "0.101101010000010011110011001100111111100111011110011001001000010001011001011111011000100110110011011101010100101010111110100111110001110101101111011000001011101010001001001110111010100001001101E-10");
   mpfr_clear_underflow ();
-  inex1 = mpfr_mul (a, b, b, MPFR_RNDN);
-  if (mpfr_cmp_ui_2exp (a, 1, -20) != 0 || inex1 <= 0 || !mpfr_underflow_p ())
+  inex = mpfr_mul (a, b, b, MPFR_RNDN);
+  if (mpfr_cmp_ui_2exp (a, 1, -20) != 0 || inex <= 0 || !mpfr_underflow_p ())
     {
       printf ("Error in bug20261205 mul(a,b,b):\n");
       printf ("expected a=2^-20, inex > 0, underflow\n");
       printf ("got a="); mpfr_dump (a);
-      printf ("inex = %d, underflow %d\n", inex1, mpfr_underflow_p ());
+      printf ("inex = %d, underflow %d\n", inex, mpfr_underflow_p ());
     }
 
   /* same with a=b */
   mpfr_clear_underflow ();
-  inex1 = mpfr_mul (b, b, b, MPFR_RNDN);
-  if (mpfr_cmp_ui_2exp (b, 1, -20) != 0 || inex1 <= 0 || !mpfr_underflow_p ())
+  inex = mpfr_mul (b, b, b, MPFR_RNDN);
+  if (mpfr_cmp_ui_2exp (b, 1, -20) != 0 || inex <= 0 || !mpfr_underflow_p ())
     {
       printf ("Error in bug20261205 mul(b,b,b):\n");
       printf ("expected a=2^-20, inex > 0, underflow\n");
       printf ("got a="); mpfr_dump (a);
-      printf ("inex = %d, underflow %d\n", inex1, mpfr_underflow_p ());
+      printf ("inex = %d, underflow %d\n", inex, mpfr_underflow_p ());
     }
 
   mpfr_clear (a);
