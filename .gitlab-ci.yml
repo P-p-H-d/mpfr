@@ -5,7 +5,7 @@ linux:
     - env DEBIAN_FRONTEND=noninteractive apt-get -y update
     - env DEBIAN_FRONTEND=noninteractive apt-get -y install texinfo
     - autoreconf -i
-    - ./configure
+    - ./configure --enable-assert
     - make -j8 || make
     - make check -j8
   tags:
