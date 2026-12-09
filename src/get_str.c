@@ -168,15 +168,12 @@ mpfr_get_str_aux (char *const str, mpfr_exp_t *const exp, mp_limb_t *const r,
       if (size_s1 == m + 1)
         {
           /* warning: the most significant digit is str1[0] */
-          for (i = 1; i <= m; i++) {
+          for (i = 1; i <= m; i++)
             if (str1[i] != 0)
-              break;
-          }
-          if (i <= m)
-            {
-              dir = -MPFR_ROUND_FAILED;
-              goto free_and_return;
-            }
+              {
+                dir = -MPFR_ROUND_FAILED;
+                goto free_and_return;
+              }
         }
 
       /* copy str1 into str and convert to characters (digits and
@@ -2859,7 +2856,7 @@ mpfr_get_str (char *s, mpfr_exp_t *e, int b, size_t m, mpfr_srcptr x,
           /* too large error: increment the working precision */
           MPFR_ZIV_NEXT (loop, prec);
         }
-      else if (ret == -MPFR_ROUND_FAILED)
+      else if (ret == - MPFR_ROUND_FAILED)
         {
           /* too many digits in mantissa: exp = |m-g| */
           if ((mpfr_exp_t) m > g) /* exp = m - g, multiply by b^exp */
