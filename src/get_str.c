@@ -2553,7 +2553,7 @@ mpfr_get_str (char *s, mpfr_exp_t *e, int b, size_t m, mpfr_srcptr x,
   mpfr_exp_t prec; /* precision of the computation */
   long err;
   mp_limb_t *a;
-  mpfr_exp_t exp_a, exp_x = MPFR_GET_EXP (x);
+  mpfr_exp_t exp_a, exp_x;
   mp_limb_t *result;
   mp_limb_t *xp;
   mp_limb_t *rem; /* remainder */
@@ -2638,6 +2638,7 @@ mpfr_get_str (char *s, mpfr_exp_t *e, int b, size_t m, mpfr_srcptr x,
       return s0; /* strlen(s0) = neg + m */
     }
 
+  exp_x = MPFR_GET_EXP (x);
   xp = MPFR_MANT (x);
 
   if (IS_POW2 (b))
