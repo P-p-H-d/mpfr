@@ -87,7 +87,6 @@ mpfr_get_str_aux (char *const str, mpfr_exp_t *const exp, mp_limb_t *const r,
   mp_size_t i0, j0;         /* number of limbs and bits of Y */
   unsigned char *str1;      /* string of m+2 characters */
   size_t size_s1;           /* length of str1 */
-  mpfr_rnd_t rnd1;
   size_t i;
   int exact = (e < 0);
   MPFR_TMP_DECL(marker);
