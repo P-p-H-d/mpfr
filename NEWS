@@ -60,6 +60,8 @@ Changes from versions 4.2.* to version 4.3.0:
   With it, the tests of "%a" will be disabled to avoid an assertion failure
   in the MPFR testsuite. A warning will be displayed in the configure output
   in such a case.
+- MPFR manual: corrected the mpfr_get_str description: for input 0, a zero
+  exponent is written (this has been the behavior since MPFR 2.0.1).
 
 Changes from versions 4.1.* to version 4.2.0:
 - The "fondue savoyarde" release.
