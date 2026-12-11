@@ -68,7 +68,12 @@ pow_ui2 (mpfr_ptr y, mpfr_srcptr x, unsigned long n, mpfr_rnd_t rnd)
   old_flags = __gmpfr_flags;
 
   if (y == x)
-    mpfr_init2 (x2, MPFR_GET_PREC (x));
+    {
+      /* Copy x for the error message as it will be lost. */
+      mpfr_init2 (x2, MPFR_GET_PREC (x));
+      mpfr_set (x2, x, MPFR_RNDN);
+    }
+
   mpfr_init2 (y2, MPFR_GET_PREC (y));
 
   mpfr_init2 (n2, sizeof (n) * CHAR_BIT);
@@ -90,14 +95,15 @@ pow_ui2 (mpfr_ptr y, mpfr_srcptr x, unsigned long n, mpfr_rnd_t rnd)
   if (! ((MPFR_IS_NAN (y) && MPFR_IS_NAN (y2)) || mpfr_equal_p (y, y2)) ||
       inexact1 != inexact2 || flags1 != flags2)
     {
-      printf ("mpfr_pow and mpfr_pow_ui return different results.\n");
+      printf ("mpfr_pow and mpfr_pow_ui return different results on\n");
       printf ("x = ");
       mpfr_dump (y == x ? x2 : x);
-      printf ("y = ");
+      printf ("n = %lu\n", n);
+      printf ("mpfr_pow_ui: y = ");
       mpfr_dump (y);
       printf ("with inexact1 = %d and flags1 =", inexact1);
       flags_out (flags1);
-      printf ("y2 = ");
+      printf ("mpfr_pow: y2 = ");
       mpfr_dump (y2);
       printf ("with inexact2 = %d and flags2 =", inexact2);
       flags_out (flags2);
@@ -124,7 +130,12 @@ pow_si2 (mpfr_ptr y, mpfr_srcptr x, long n, mpfr_rnd_t rnd)
   old_flags = __gmpfr_flags;
 
   if (y == x)
-    mpfr_init2 (x2, MPFR_GET_PREC (x));
+    {
+      /* Copy x for the error message as it will be lost. */
+      mpfr_init2 (x2, MPFR_GET_PREC (x));
+      mpfr_set (x2, x, MPFR_RNDN);
+    }
+
   mpfr_init2 (y2, MPFR_GET_PREC (y));
 
   mpfr_init2 (n2, sizeof (n) * CHAR_BIT);
@@ -146,14 +157,15 @@ pow_si2 (mpfr_ptr y, mpfr_srcptr x, long n, mpfr_rnd_t rnd)
   if (! ((MPFR_IS_NAN (y) && MPFR_IS_NAN (y2)) || mpfr_equal_p (y, y2)) ||
       inexact1 != inexact2 || flags1 != flags2)
     {
-      printf ("mpfr_pow(x,n) and mpfr_pow_si(x,n) return different results.\n");
+      printf ("mpfr_pow and mpfr_pow_si return different results on\n");
       printf ("x = ");
       mpfr_dump (y == x ? x2 : x);
-      printf ("n = %ld, y = ", n);
+      printf ("n = %ld\n", n);
+      printf ("mpfr_pow_si: y = ");
       mpfr_dump (y);
       printf ("with inexact1 = %d and flags1 =", inexact1);
       flags_out (flags1);
-      printf ("y2 = ");
+      printf ("mpfr_pow: y2 = ");
       mpfr_dump (y2);
       printf ("with inexact2 = %d and flags2 =", inexact2);
       flags_out (flags2);
